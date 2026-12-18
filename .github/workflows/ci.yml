@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -45,7 +45,7 @@ jobs:
 
       - name: Keep screenshots for review
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: visual-screenshots
           path: test-results/visual
@@ -55,9 +55,9 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Block new dependencies with known vulnerabilities or disallowed licences
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
         # MPL-2.0 covers lightningcss, which Vite uses only at build time; it is not shipped.
         with:
           fail-on-severity: moderate
