@@ -44,6 +44,14 @@ async function countdownSays(page, text) {
     throw new Error(`Countdown shows "${shown}", expected "${text}", page time ${now}, page ${page.url()}`, {cause: error})
   }
 }
+/** Waits until a goal holding `match` is stored, so a reload cannot outrun the save. */
+async function stored(page, match) {
+  for (let i = 0; i < 100; i++) {
+    if ((await read(page, 'goals')).some(g => JSON.stringify(g).includes(match))) return
+    await new Promise(r => setTimeout(r, 100))
+  }
+  throw new Error(`Nothing holding "${match}" was saved`)
+}
 async function sample(page) {
   await page.goto(URL)
   await page.click('[data-choice=sample]')
@@ -209,6 +217,7 @@ try {
     await page.getByLabel('Exam date (optional)').fill('2027-06-01')
     await page.getByRole('button', {name: 'Add exam'}).click()
     await page.locator('.exam-state', {hasText: '1 day to go'}).waitFor()
+    await stored(page, '"subject":"Maths"')
     await page.goto(URL)
     await countdownSays(page, '1 day to Maths exam')
     await context.clock.runFor(3 * 60_000)
