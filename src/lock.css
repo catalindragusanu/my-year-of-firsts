@@ -1,0 +1,40 @@
+/* App lock (P2): dialogs, the full-screen lock and the recovery code */
+.lock-dialog{width:min(480px,calc((100vw - 32px) / var(--text-scale,1)));max-height:calc((100dvh - 32px) / var(--text-scale,1));overflow:auto;box-sizing:border-box;background:var(--ink-800);color:var(--text);border:1px solid color-mix(in srgb,var(--edge) 35%,transparent);border-radius:var(--radius-lg);padding:var(--space-5);zoom:var(--text-scale,1)}
+.lock-dialog::backdrop{background:color-mix(in srgb,var(--ink-950) 82%,transparent)}
+.lock-dialog h2{margin:0 0 14px}
+.lock-dialog p{line-height:1.5;margin:0 0 14px}
+.lock-dialog form{display:grid;gap:14px}
+.lock-field{display:grid;gap:6px;font-weight:600}
+.lock-field input,.lock-idle select{font:inherit;font-weight:400;min-height:44px;box-sizing:border-box;padding:0 12px;border-radius:var(--radius-md);border:1px solid var(--copper-500);background:var(--ink-950);color:var(--text);width:100%}
+.lock-hint{display:block;margin:-6px 0 12px}
+.lock-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lock-hint,.lock-note{font-weight:400;font-size:14px;color:var(--text-muted)}
+.lock-code{text-transform:uppercase;letter-spacing:.08em;font-family:ui-monospace,Consolas,monospace!important}
+.lock-options{border:0;padding:0;margin:0;display:grid;gap:10px}
+.lock-options legend{font-weight:600;margin-bottom:8px;padding:0}
+.lock-check{display:flex;gap:10px;align-items:flex-start;line-height:1.45;min-height:44px}
+.lock-check input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--gold-400)}
+.lock-idle{display:flex;align-items:center;gap:12px;margin-left:34px}
+.lock-idle select{width:auto}
+.lock-note{margin:0 0 0 34px!important}
+.lock-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.lock-dialog button,.lock-settings button{min-height:44px;padding:0 18px;border-radius:var(--radius-md);border:1px solid var(--copper-500);background:var(--ink-700);color:var(--text);font:inherit;cursor:pointer}
+.lock-dialog .lock-primary{background:var(--champagne-50);color:var(--ink-800);border-color:var(--champagne-50);font-weight:600}
+.lock-dialog .lock-primary:disabled{opacity:.55;cursor:not-allowed}
+.lock-dialog .lock-link{background:none;border:0;padding:0;margin-top:14px;text-decoration:underline;color:var(--text)}
+.lock-dialog .lock-danger{border-color:var(--danger);color:var(--danger);background:var(--danger-surface);margin-top:12px}
+.lock-status{margin:12px 0 0!important;min-height:1.5em;color:var(--gold-300)}
+.lock-lost{margin-top:16px}
+.lock-lost summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.lock-code-shown{font:600 clamp(18px,5vw,24px)/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:16px;border:1px dashed var(--gold-300);border-radius:var(--radius-md);background:var(--ink-950);user-select:all;word-break:break-word}
+/* The screen lock covers everything, like the privacy curtain */
+dialog.lock-full{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;display:grid;align-content:safe center;justify-items:center;background:var(--ink-950);zoom:1}
+dialog.lock-full>*{width:min(420px,100%)}
+dialog.lock-full::backdrop{background:var(--ink-950)}
+.lock-settings{margin-top:18px}
+.lock-settings h4{margin:0 0 6px}
+.lock-settings p{margin:0 0 10px;color:var(--text-muted);line-height:1.5}
+.lock-settings .lock-actions{display:flex;flex-wrap:wrap;gap:10px}
+/* Locked notes on a goal page */
+.notes-locked{display:grid;gap:12px;justify-items:start;padding:18px;border:1px dashed color-mix(in srgb,var(--edge) 35%,transparent);border-radius:var(--radius-md)}
+.notes-locked p{margin:0;color:var(--text-muted)}

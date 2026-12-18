@@ -1,0 +1,101 @@
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
+
+/*
+  Design tokens. The gallery, editor and export stylesheets use only these variables,
+  and export.ts reads the same values for canvas images through theme.ts.
+  Change a value here once and every surface follows.
+*/
+:root {
+  /* Night neutrals, darkest first */
+  --ink-950: #100f0f;   /* page background */
+  --ink-900: #15171c;   /* dialogs, cool surface */
+  --ink-850: #171411;   /* photo wells */
+  --ink-800: #211913;   /* raised warm surface */
+  --ink-700: #30261f;   /* inputs, buttons */
+
+  /* Copper and champagne metals */
+  --copper-700: #754321;
+  --copper-600: #805e41; /* borders */
+  --copper-500: #b88e62; /* frames and lines */
+  --champagne-200: #f4d3a8;
+  --champagne-50: #fff0da; /* primary text and light buttons */
+  --gold-300: #ffd293;     /* accents and focus */
+  --gold-400: #ffbc69;     /* progress and checked */
+  --steel-600: #31485f;    /* cool counter-light */
+
+  /* Text */
+  --text: #fff6e9;
+  --text-muted: #dbc8b3;
+  --danger: #ffb5b5;
+  --danger-muted: #dba9a9;
+  --danger-surface: #33262b;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Type: bundled locally so the interface and canvas exports match, offline too */
+  --font-sans: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, sans-serif;
+
+  --focus-ring: 2px solid var(--gold-300);
+
+  /* Lines and the browser's own controls follow the theme */
+  --edge: #fff;
+  --scheme: dark;
+  /* Lighting of the 3D room: line colour and glow, read by room.ts */
+  --room-line: #80949f;
+  --room-glow: #f2ba79;
+}
+
+/*
+  Theme packs (D1). Gallery Night is the default above. Each pack changes surfaces, text,
+  accents and the room's lighting only; photos are never filtered or tinted.
+  Every pair of text and surface colours keeps at least 4.5:1 contrast.
+*/
+[data-theme=sunrise] {
+  --ink-950: #1d1320; --ink-900: #251829; --ink-850: #22161f; --ink-800: #2e1c2a; --ink-700: #3e2638;
+  --copper-700: #8a4836; --copper-600: #9a6464; --copper-500: #e29a7a;
+  --champagne-200: #ffc8b0; --champagne-50: #fff1ea; --gold-300: #ffc6a0; --gold-400: #ff9f7a; --steel-600: #5a3f6b;
+  --text: #fff4ef; --text-muted: #e8cbc6;
+  --room-line: #b58aa8; --room-glow: #ff9f7a;
+}
+[data-theme=paper] {
+  --ink-950: #f3eadb; --ink-900: #fbf6ee; --ink-850: #e9dfcd; --ink-800: #fffaf2; --ink-700: #efe3d0;
+  --copper-700: #8a5a2b; --copper-600: #b08a62; --copper-500: #9c6b3c;
+  --champagne-200: #6b4526; --champagne-50: #2b2016; --gold-300: #82450f; --gold-400: #9a520f; --steel-600: #d7c6ad;
+  --text: #2b2016; --text-muted: #5a4632;
+  --danger: #9b1c1c; --danger-muted: #a94444; --danger-surface: #f8e0dc;
+  --edge: #2b2016; --scheme: light;
+  --room-line: #b08a62; --room-glow: #c9a36d;
+}
+[data-theme=minimal] {
+  --ink-950: #f4f5f7; --ink-900: #ffffff; --ink-850: #e8ebef; --ink-800: #ffffff; --ink-700: #edf0f3;
+  --copper-700: #3d4a5c; --copper-600: #9aa4b2; --copper-500: #5b6778;
+  --champagne-200: #2f3a48; --champagne-50: #18202b; --gold-300: #1f4f9c; --gold-400: #1d4f9a; --steel-600: #c9d2dc;
+  --text: #18202b; --text-muted: #46505e;
+  --danger: #a11d2b; --danger-muted: #a8434f; --danger-surface: #fbe7ea;
+  --edge: #18202b; --scheme: light;
+  --room-line: #9aa4b2; --room-glow: #c9d2dc;
+}
+
+/*
+  High contrast (P6) wins over every theme: pure black surfaces, white text and lines.
+  Declared last so it overrides the theme packs above.
+*/
+.high-contrast {
+  --ink-950: #000; --ink-900: #000; --ink-850: #000; --ink-800: #000; --ink-700: #000;
+  --champagne-200: #fff; --champagne-50: #fff; --gold-300: #ffd293; --gold-400: #ffbc69;
+  --copper-500: #fff; --copper-600: #fff;
+  --text: #fff; --text-muted: #fff; --danger: #ffb5b5; --danger-muted: #ffb5b5; --danger-surface: #000;
+  --edge: #fff; --scheme: dark;
+}

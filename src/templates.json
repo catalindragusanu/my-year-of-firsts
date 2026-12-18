@@ -1,0 +1,208 @@
+[
+  {
+    "slug": "career",
+    "name": "Career",
+    "headline": "Start my computer science career",
+    "why": "I want to walk into my first job knowing I can build something useful and learn from the people around me.",
+    "tipTitle": "Find a role",
+    "tip": "Pick a job listing that excites you. Save the three skills you see most often and choose one to demonstrate in a small project.",
+    "milestones": [
+      "Choose three roles to explore",
+      "Finish a portfolio project with a working demo",
+      "Ask someone to review my CV",
+      "Send my first tailored application",
+      "Practise a technical interview",
+      "Accept my first computer science job"
+    ],
+    "album": [
+      {
+        "src": "/career-1.jpg",
+        "caption": "Sketch my first app"
+      },
+      {
+        "src": "/career-2.jpg",
+        "caption": "Present a working demo"
+      },
+      {
+        "src": "/career-3.jpg",
+        "caption": "Walk into the interview"
+      },
+      {
+        "src": "/career-4.jpg",
+        "caption": "Pick up my first staff badge"
+      }
+    ],
+    "sample": {
+      "title": "My first tech job",
+      "cover": "/0.png",
+      "x": 42,
+      "y": 50
+    }
+  },
+  {
+    "slug": "family",
+    "name": "Family",
+    "headline": "Make time for each other",
+    "why": "I want more evenings when we lose track of time because everyone is laughing.",
+    "tipTitle": "Plan a night together",
+    "tip": "Let someone else pick the game, choose a favourite snack together and agree on an evening everyone can make.",
+    "milestones": [
+      "Ask everyone for one fun idea",
+      "Put a family night on the calendar",
+      "Try a new place together",
+      "Take a photo of a favourite moment",
+      "Plan a day out chosen by the family"
+    ],
+    "album": [
+      {
+        "src": "/family-1.jpg",
+        "caption": "A windy day by the sea"
+      },
+      {
+        "src": "/family-2.jpg",
+        "caption": "Make pizza together"
+      },
+      {
+        "src": "/family-3.jpg",
+        "caption": "Picnic under the trees"
+      },
+      {
+        "src": "/family-4.jpg",
+        "caption": "Movie night on the sofa"
+      }
+    ],
+    "sample": {
+      "title": "Laugh together",
+      "cover": "/1.png",
+      "x": 50,
+      "y": 50
+    }
+  },
+  {
+    "slug": "fitness",
+    "name": "Fitness",
+    "headline": "Feel better in my own skin",
+    "why": "I want to lose some weight and find a way to move that I genuinely look forward to.",
+    "tipTitle": "Find a favourite route",
+    "tip": "Pick a walk you would enjoy even on a busy day. Notice what makes it easy to go again, whether that is music, company or a quiet path.",
+    "milestones": [
+      "Choose an activity I enjoy",
+      "Invite someone to join me",
+      "Set aside time for movement this week",
+      "Try a new walking route",
+      "Write down what helped me stay consistent"
+    ],
+    "album": [
+      {
+        "src": "/fitness-1.jpg",
+        "caption": "Cycle beside the river"
+      },
+      {
+        "src": "/fitness-2.jpg",
+        "caption": "Try a colourful grain bowl"
+      },
+      {
+        "src": "/fitness-3.jpg",
+        "caption": "Build strength with weights"
+      },
+      {
+        "src": "/fitness-4.jpg",
+        "caption": "Hike to a sunset view"
+      }
+    ],
+    "sample": {
+      "title": "Feel fitter",
+      "cover": "/2.png",
+      "x": 50,
+      "y": 50
+    }
+  },
+  {
+    "slug": "exams",
+    "name": "Exams",
+    "headline": "Walk out of my last exam",
+    "why": "I want to sit every exam in 2027 and leave the last one knowing I gave each subject time and attention.",
+    "tipTitle": "Map the exam dates",
+    "tip": "List each subject, its exam date and the topic that needs the most practice. Start with the earliest exam and reserve a revision session.",
+    "milestones": [
+      "Confirm dates, locations and registration",
+      "Make a revision calendar",
+      "Practise my hardest topic",
+      "Complete a timed past paper",
+      "Check what I need on exam day",
+      "Sit every exam"
+    ],
+    "album": [
+      {
+        "src": "/exams-1.jpg",
+        "caption": "Plan my revision"
+      },
+      {
+        "src": "/exams-2.jpg",
+        "caption": "Study with a friend"
+      },
+      {
+        "src": "/exams-3.jpg",
+        "caption": "Try a timed paper"
+      },
+      {
+        "src": "/exams-4.jpg",
+        "caption": "Celebrate the last exam"
+      }
+    ],
+    "sample": {
+      "title": "All exams taken",
+      "cover": "/3.png",
+      "x": 50,
+      "y": 9
+    }
+  },
+  {
+    "slug": "travel",
+    "name": "Travel",
+    "headline": "Go somewhere new",
+    "why": "I want to come home with stories, and the feeling that I planned it and made it happen.",
+    "tipTitle": "Pick a place",
+    "tip": "Write down three places you would love to see, then choose the one you could reach this year on your budget.",
+    "milestones": [
+      "Choose my destination",
+      "Set a budget and start saving",
+      "Check passport and travel documents",
+      "Book travel and a place to stay",
+      "Plan one must-see day",
+      "Go, and take a photo for my board"
+    ],
+    "album": [
+      {
+        "src": "/family-1.jpg",
+        "caption": "Watch the waves on a new coast"
+      },
+      {
+        "src": "/fitness-4.jpg",
+        "caption": "Catch a sunset on a hike"
+      },
+      {
+        "src": "/fitness-1.jpg",
+        "caption": "Cycle beside a river"
+      },
+      {
+        "src": "/family-3.jpg",
+        "caption": "Share a picnic somewhere new"
+      }
+    ]
+  },
+  {
+    "slug": "personal",
+    "name": "Personal goal",
+    "headline": "Make it happen",
+    "why": "Describe what this goal will mean to you in your notes.",
+    "tipTitle": "Choose a starting point",
+    "tip": "Think of one action you can complete this week and add it to the list below.",
+    "milestones": [
+      "Decide what success looks like",
+      "Schedule my first step",
+      "Review my progress"
+    ],
+    "album": []
+  }
+]

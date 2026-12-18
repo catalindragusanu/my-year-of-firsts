@@ -1,0 +1,205 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome'})
+try{
+const p=await browser.newPage({viewport:{width:1440,height:900}})
+p.setDefaultTimeout(10000)
+const errors=[]
+p.on('pageerror',e=>errors.push(e.message))
+p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+p.on('request',r=>{if(!/^(http:\/\/127\.0\.0\.1:4278\/|blob:|data:)/.test(r.url()))errors.push('external request')})
+const stats=new Map()
+async function collect(){
+ for(const f of await p.coverage.stopJSCoverage()){
+ if(!/\/assets\/index-[^/]+\.js$/.test(f.url))continue
+ const used=stats.get(f.url)||new Uint8Array(f.source.length)
+ const run=new Uint8Array(f.source.length)
+ for(const fn of f.functions)for(const r of fn.ranges)run.fill(Number(r.count>0),r.startOffset,r.endOffset)
+ run.forEach((v,i)=>{used[i]|=v})
+ stats.set(f.url,used)
+ }
+ await p.coverage.startJSCoverage()
+}
+await p.coverage.startJSCoverage()
+await p.goto('http://127.0.0.1:4278')
+// A fresh browser shows onboarding (D8); this journey starts from the sample board.
+await p.click('[data-choice=sample]')
+const tiles=p.locator('.tile')
+await tiles.first().waitFor()
+await p.waitForTimeout(500)
+for(const width of [1440,768,320,390]){
+ await p.setViewportSize({width,height:width===1440?900:844})
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ if(process.env.SHOT)await p.screenshot({path:'test'+width+'.jpg'})
+}
+for(const [i,slug] of ['career','family','fitness','exams'].entries()){
+ await tiles.nth(i).click()
+ await p.waitForURL('**/#/'+slug)
+ await p.locator('#notes').waitFor()
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight>innerHeight))
+ const pics=p.locator('.photos button')
+ assert.equal(await pics.count(),4)
+ await pics.first().click()
+ for(let j=1;j<=4;j++){
+ const img=p.locator('.viewer img')
+ assert.equal(await img.getAttribute('src'),'/'+slug+'-'+j+'.jpg')
+ await img.evaluate(el=>el.decode())
+ assert.equal(await img.evaluate(el=>el.naturalWidth),764)
+ await p.keyboard.press('ArrowRight')
+ }
+ await p.keyboard.press('Escape')
+ assert(await pics.first().evaluate(el=>el===document.activeElement))
+ await p.locator('.milestones input[type=checkbox]').first().check()
+ await p.fill('#notes','<b>'+slug+'</b>')
+ await p.fill('.story form input','Plan '+slug)
+ await p.click('.story form button')
+ await p.waitForTimeout(120)
+ await p.click('.story footer a:first-child')
+}
+await tiles.first().click()
+await collect()
+await p.reload()
+await p.waitForSelector('#notes')
+for(const slug of ['career','family','fitness','exams']){
+ assert.equal(await p.inputValue('#notes'),'<b>'+slug+'</b>')
+ assert(await p.locator('.milestones input[type=checkbox]').first().isChecked())
+ assert(await p.getByText('Plan '+slug).isVisible())
+ await p.click('.story footer a:last-child')
+ await p.waitForFunction(old=>document.querySelector('#notes')?.value!==old,'<b>'+slug+'</b>')
+}
+await p.click('.detailbar>a')
+await tiles.first().waitFor()
+await p.click('#edit')
+await tiles.first().focus()
+await p.keyboard.press('Alt+ArrowRight')
+assert.equal(await tiles.nth(1).locator('.caption').textContent(),'My first tech job')
+await p.click('#undo')
+await tiles.first().dragTo(tiles.nth(1))
+assert.equal(await tiles.nth(1).locator('.caption').textContent(),'My first tech job')
+await p.click('#undo')
+await tiles.first().click()
+await p.locator('dialog input').first().fill('<b>Code</b>')
+await p.getByText('Move later',{exact:false}).click()
+await p.click('.goal-editor-save')
+await p.waitForSelector('output:not(:empty)')
+await collect()
+await p.reload()
+await tiles.first().waitFor()
+assert.equal(await tiles.nth(1).locator('.caption').innerText(),'<b>Code</b>')
+assert.equal(await p.locator('.tile b').count(),0)
+await tiles.nth(1).click()
+assert.equal(await p.inputValue('#notes'),'<b>career</b>')
+await p.click('.goal-wallpaper')
+await p.waitForSelector('.export-download:enabled')
+assert.equal(await p.locator('#export-format option').count(),4)
+assert.equal(await p.locator('.photo-options button').count(),5)
+await p.locator('.photo-options button').nth(2).click()
+const [description]=await Promise.all([p.waitForEvent('download'),p.click('.export-description')])
+const text=await (await import('node:fs/promises')).readFile(await description.path(),'utf8')
+assert(text.includes('[x]')&&text.includes('Plan career')&&!text.includes('<b>career'))
+for(const [i,width] of [1080,1080,1920,3840].entries()){
+ await p.selectOption('#export-format',String(i))
+ const [file]=await Promise.all([p.waitForEvent('download'),p.click('.export-download')])
+ const bytes=await (await import('node:fs/promises')).readFile(await file.path())
+ assert.equal(bytes.readUInt32BE(16),width)
+ assert.equal(bytes.readUInt32BE(20),[1920,2340,1080,2160][i])
+ assert(!bytes.includes(Buffer.from('eXIf')))
+ if(!i&&process.env.PROOF)await p.locator('.export-preview').screenshot({path:'proof.png'})
+}
+await p.keyboard.press('Escape')
+for(let n=0;n<5;n++){
+ await p.fill('.story form input','W'.repeat(120))
+ await p.click('.story form button')
+}
+await p.click('.goal-wallpaper')
+await p.waitForSelector('.goal-pages')
+await p.click('.goal-pages button:last-child')
+await p.waitForSelector('.export-download:enabled')
+assert.match(await p.innerText('.goal-pages span'),/^2 /)
+await p.keyboard.press('Escape')
+await p.click('.detailbar>a')
+await p.click('#export')
+const fmt=p.locator('#export-format'), boxes=p.locator('.export-goal input')
+const groups=p.locator('.photo-options')
+assert.equal(await groups.count(),4)
+assert.equal(await groups.locator('button').count(),20)
+const ready=()=>p.waitForSelector('.export-download:enabled')
+// The preview is drawn smaller than the download (RI02): read the same spots, scaled.
+const pixels=()=>p.locator('dialog canvas').evaluate(c=>{const k=c.width/1080;return [[70,60],[200,800],[700,800],[200,1300],[700,1300]].map(([x,y])=>c.getContext('2d').getImageData(Math.round(x*k),Math.round(y*k),8,8).data.join())})
+await ready()
+let before=await pixels()
+for(let i=0;i<4;i++){
+ await groups.nth(i).locator('button').nth(i+1).click()
+ await ready()
+ const after=await pixels()
+ for(let j=0;j<5;j++)assert.equal(after[j]!==before[j],j===i+1)
+ before=after
+}
+assert.equal(await groups.first().locator('button[aria-pressed=true] img').getAttribute('src'),'/family-1.jpg')
+const [photo]=await Promise.all([p.waitForEvent('download'),p.click('.export-download')])
+const fs=await import('node:fs/promises')
+// The download is drawn at full size; tests/e2e/export.mjs checks it matches the preview.
+const png=await fs.readFile(await photo.path())
+assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1080,1920])
+assert(await p.locator('dialog canvas').evaluate(c=>c.width<1080))
+await p.keyboard.press('Escape')
+await p.click('#export')
+await ready()
+assert.equal(await groups.locator('button:first-child[aria-pressed=true]').count(),4)
+assert(await p.locator('.export-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+for(const [i,height] of [1920,2340,1080,2160,1350,1080].entries()){
+ await fmt.selectOption(String(i))
+ if(i>=4){
+ assert.equal(await p.locator('dialog :checked:not(option)').count(),0)
+ assert(await p.isDisabled('.export-download'))
+ await boxes.first().check()
+ }
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.click('.export-download')])
+ const data=await (await import('node:fs/promises')).readFile(await dl.path())
+ assert.equal(data.readUInt32BE(16),i===2?1920:i===3?3840:1080)
+ assert.equal(data.readUInt32BE(20),height)
+ assert(!data.includes(Buffer.from('eXIf')))
+}
+await p.keyboard.press('Escape')
+await p.click('#edit')
+await p.click('#add')
+await p.locator('dialog input').first().fill('A fifth goal')
+const file=p.locator('input[type=file]')
+await file.setInputFiles({name:'fake.png',mimeType:'image/png',buffer:Buffer.from('<svg></svg>')})
+await p.waitForTimeout(100)
+assert.equal(await tiles.count(),4)
+await file.setInputFiles('public/2.png')
+await p.waitForSelector('.goal-editor-save:enabled')
+await p.click('.goal-editor-save')
+assert.equal(await tiles.count(),5)
+await p.click('#undo')
+assert.equal(await tiles.count(),4)
+await tiles.first().click()
+await p.getByText('Clear board',{exact:true}).first().click()
+await p.getByText('Clear board',{exact:true}).last().click()
+await p.waitForSelector('#restore')
+await p.waitForTimeout(150)
+await collect()
+await p.reload()
+await p.waitForSelector('#restore')
+await p.click('#restore')
+await p.click('#export')
+for(const [i,name] of ['wallpaper','tall','desktop','desktop-4k','portrait','square'].entries()){
+ await fmt.selectOption(String(i))
+ if(i>=4)for(const box of await boxes.all())await box.check()
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.click('.export-download')])
+ if(process.env.EXPORT)await dl.saveAs('2027-'+name+'.png')
+}
+await p.keyboard.press('Escape')
+assert.equal((await p.request.get('http://127.0.0.1:4278/PLAN.md')).status(),404)
+assert.deepEqual(errors,[])
+await collect()
+for(const [url,used] of stats)console.log(url,Math.round(100*used.reduce((a,b)=>a+b,0)/used.length))
+console.log('Browser checks passed')
+}finally{await browser.close()}
+
+
+
+
+
+

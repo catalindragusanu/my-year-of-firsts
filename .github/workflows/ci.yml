@@ -1,0 +1,64 @@
+# Runs on every push and pull request. Any failing step blocks the change.
+# Fixtures are synthetic or the bundled sample images in public/. Never add personal
+# photos, notes or exported boards to the repository or to CI artifacts.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install exactly what the lockfile pins
+        run: npm ci
+
+      - name: Dependency audit (moderate or worse blocks release)
+        run: npm audit --audit-level=moderate
+
+      - name: Type checks and unused code
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install Chrome for browser tests
+        run: npx playwright install --with-deps chrome
+
+      - name: Browser tests (journey, storage and recovery, visual integrity)
+        run: npm run test:e2e
+
+      - name: Keep screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-screenshots
+          path: test-results/visual
+          retention-days: 14
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block new dependencies with known vulnerabilities or disallowed licences
+        uses: actions/dependency-review-action@v4
+        # MPL-2.0 covers lightningcss, which Vite uses only at build time; it is not shipped.
+        with:
+          fail-on-severity: moderate
+          allow-licenses: MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, OFL-1.1, MPL-2.0, 0BSD, CC0-1.0, BlueOak-1.0.0

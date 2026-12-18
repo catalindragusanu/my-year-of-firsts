@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+
+# Generated design renders, exports and photo bundles in the project root
+/*.png
+/*.jpg
+/*.zip
+/test*.jpg
+
+# Visual regression: keep baselines, ignore diffs
+tests/visual/__diff__/
+
+# Local secrets and editor state
+.netlify/
+.env
+.env.*
+.claude/settings.local.json
+.vscode/
+*.log
+~$*.xlsx
+
+# Board backups hold private notes and photos
+*.vision
