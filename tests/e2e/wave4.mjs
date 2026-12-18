@@ -36,6 +36,14 @@ const jpeg = async (page, colour = '#3a6') => ({
 })
 const downloadText = async download => (await readFile(await download.path())).toString('utf8')
 
+/** Waits for the board's countdown; a failure says what it showed instead, and the page's time. */
+async function countdownSays(page, text) {
+  try { await page.locator('#countdown', {hasText: text}).waitFor() } catch (error) {
+    const shown = await page.locator('#countdown').textContent().catch(() => 'no countdown')
+    const now = await page.evaluate(() => new Date().toString()).catch(() => '?')
+    throw new Error(`Countdown shows "${shown}", expected "${text}", page time ${now}, page ${page.url()}`, {cause: error})
+  }
+}
 async function sample(page) {
   await page.goto(URL)
   await page.click('[data-choice=sample]')
@@ -68,7 +76,8 @@ const makePrivate = page => page.check('.goal-editor-private input')
 
 async function scenario(name, run, options = {}) {
   if (process.env.ONLY && !name.startsWith(process.env.ONLY)) return
-  const context = await browser.newContext({viewport: {width: 1280, height: 860}, acceptDownloads: true, ...options})
+  // The page uses the same timezone as these tests, so dates written here mean the same there.
+  const context = await browser.newContext({viewport: {width: 1280, height: 860}, acceptDownloads: true, timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone, ...options})
   const errors = []
   const watch = page => {
     page.setDefaultTimeout(10000)
@@ -201,10 +210,10 @@ try {
     await page.getByRole('button', {name: 'Add exam'}).click()
     await page.locator('.exam-state', {hasText: '1 day to go'}).waitFor()
     await page.goto(URL)
-    await page.locator('#countdown', {hasText: '1 day to Maths exam'}).waitFor()
+    await countdownSays(page, '1 day to Maths exam')
     await context.clock.runFor(3 * 60_000)
     await page.reload()
-    await page.locator('#countdown', {hasText: 'Maths exam is today'}).waitFor()
+    await countdownSays(page, 'Maths exam is today')
     await page.goto(URL + '#/exams')
     const result = page.getByLabel('Result: Maths')
     assert.equal(await result.isDisabled(), true, 'no result before sitting it')
